@@ -5,7 +5,7 @@ import { flushAll } from './autosave.js';
 import { todayStr } from './dates.js';
 import { openDb } from './db.js';
 import { h } from './dom.js';
-import { hideCover, showCover, showLockScreen } from './lockscreen.js';
+import { closeOpenDialogs, hideCover, showCover, showLockScreen } from './lockscreen.js';
 import { shouldRelock } from './lockpolicy.js';
 import { lockState, refreshLockState } from './lockstate.js';
 import { initNavigation, setCurrentHash, settleScroll } from './navigation.js';
@@ -87,6 +87,7 @@ async function render(ahead = null) {
 async function lockApp() {
   if (locked) return;
   locked = true;
+  closeOpenDialogs();
   await flushAll();
   document.body.classList.remove('writing');
   document.activeElement?.blur?.();
@@ -106,6 +107,11 @@ function showFatal(message) {
 }
 
 async function start() {
+  // dentro la pagina di un altro sito l'app non si mostra (nessuno deve poterla «incorniciare» per farti toccare qualcosa)
+  if (window.top !== window.self) {
+    showFatal('Apri Diario Stoico direttamente, non dentro un altro sito.');
+    return;
+  }
   try {
     db = await openDb();
   } catch (err) {
@@ -134,6 +140,14 @@ async function start() {
       render(); // è passata la mezzanotte
     }
   });
+  // Copertura anticipata: l'app perde il primo piano (app recenti, tendina delle notifiche…) un attimo prima di
+  // diventare «nascosta», ed è lì che Android può fotografarla. Al ritorno, se non era davvero uscita, si scopre.
+  window.addEventListener('blur', () => {
+    if (lockState.active && !locked) showCover();
+  });
+  window.addEventListener('focus', () => {
+    if (!locked && hiddenAt === null && document.visibilityState === 'visible') hideCover();
+  });
   window.addEventListener('pagehide', () => flushAll());
   initNavigation({ render });
 
@@ -144,10 +158,20 @@ async function start() {
   registerServiceWorker();
 }
 
+// Con i Trusted Types attivi (vedi la regola di sicurezza in index.html) il browser accetta come indirizzo di uno
+// script solo valori approvati da una «politica»: questa approva soltanto il service worker dell'app.
+const swPolicy = globalThis.trustedTypes?.createPolicy('sw', {
+  createScriptURL: (url) => {
+    if (url === './sw.js') return url;
+    throw new TypeError(`Script non ammesso: ${url}`);
+  },
+});
+const workerUrl = (url) => (swPolicy ? swPolicy.createScriptURL(url) : url);
+
 function registerServiceWorker() {
   if (!('serviceWorker' in navigator)) return;
   navigator.serviceWorker
-    .register('./sw.js')
+    .register(workerUrl('./sw.js'))
     .then((reg) => {
       const offerUpdate = () => {
         if (!reg.waiting || !navigator.serviceWorker.controller) return;

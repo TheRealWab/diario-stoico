@@ -57,3 +57,22 @@ test('nessun innerHTML / insertAdjacentHTML / document.write nel codice', () => 
     assert.ok(!/innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(/.test(code), `${f}: uso non sicuro`);
   }
 });
+
+test('regole di sicurezza della pagina: Trusted Types, nessun referrer, nessuna risorsa esterna', () => {
+  const html = read('index.html');
+  const csp = /http-equiv="Content-Security-Policy" content="([^"]+)"/.exec(html)?.[1] ?? '';
+  for (const rule of ["default-src 'self'", "script-src 'self'", "object-src 'none'", "base-uri 'none'", "form-action 'none'", "require-trusted-types-for 'script'", 'trusted-types sw']) {
+    assert.ok(csp.includes(rule), `manca «${rule}»`);
+  }
+  assert.match(html, /<meta name="referrer" content="no-referrer">/);
+  // l'unica politica dichiarata è quella che app.js crea per il service worker
+  assert.match(read('js/app.js'), /createPolicy\('sw'/);
+});
+
+test('copertura e blocco stanno nel livello superiore e chiudono le finestre aperte', () => {
+  const lock = read('js/lockscreen.js');
+  assert.match(lock, /class: 'cover', popover: 'manual'/);
+  assert.match(lock, /class: 'lock', popover: 'manual'/);
+  assert.match(lock, /closeOpenDialogs\(\);\s*document\.body\.append\(root\)/);
+  assert.match(read('js/app.js'), /locked = true;\s*closeOpenDialogs\(\);/);
+});

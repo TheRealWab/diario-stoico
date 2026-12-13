@@ -22,7 +22,7 @@ function pinDialog({ title, text, verify = null }) {
     const dlg = h(
       'dialog',
       { class: 'dialog dialog-pin', 'aria-label': title },
-      h('h2', { class: 'dialog-title' }, title),
+      h('h1', { class: 'dialog-title' }, title),
       text ? h('p', { class: 'dialog-text' }, text) : null,
       h('div', { class: 'dialog-pad' }),
       h('div', { class: 'dialog-actions' }, h('button', { type: 'button', class: 'btn btn-ghost', onclick: () => dlg.close('') }, 'Annulla')),

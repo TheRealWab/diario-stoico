@@ -179,7 +179,8 @@ riattivi il blocco da *Impostazioni → Blocco*.
   riconosciuta. **Senza impronta registrata** si entra direttamente con il PIN.
 - Android può proporre, al posto dell'impronta, il blocco schermo del telefono: è normale, fa parte del sistema.
 - Il diario si richiude se resti fuori dall'app **più di un minuto**. Appena esci, il contenuto viene comunque coperto
-  (anche nell'anteprima delle app recenti).
+  (anche nell'anteprima delle app recenti), anche se avevi una finestra aperta. Quando il diario si richiude, le finestre
+  aperte si chiudono senza salvare.
 - Dopo 5 PIN sbagliati bisogna aspettare (30 secondi, poi sempre di più).
 - Cambiare il PIN, togliere l'impronta o disattivare il blocco richiede prima impronta o PIN.
 - Il PIN non è salvato: l'app conserva solo un'«impronta digitale» (hash) non invertibile. PIN e impronta sono legati a

@@ -1,6 +1,8 @@
 // Schermata di blocco e «copertura» quando si esce dall'app.
 //
-// • Copertura: appena l'app va in background il contenuto viene nascosto (anche per l'anteprima delle app recenti).
+// • Copertura: appena l'app perde il primo piano il contenuto viene nascosto (anche per l'anteprima delle app recenti).
+// • Copertura e blocco stanno nel «livello superiore» del browser (popover), come le finestre di dialogo:
+//   così stanno sopra anche a una finestra rimasta aperta, che altrimenti resterebbe visibile.
 // • Blocco: dopo più di un minuto fuori, serve l'impronta (se registrata) oppure il PIN.
 //   Il PIN è la via di riserva: compare come alternativa se l'impronta non viene riconosciuta,
 //   oppure è l'unica via se non c'è nessuna impronta registrata.
@@ -13,16 +15,33 @@ import { authenticateFingerprint, fingerprintAvailable } from './webauthn.js';
 
 let cover = null;
 
+const art = () => h('img', { class: 'lock-art', src: 'icons/filosofo.png', alt: '', width: 720, height: 720, decoding: 'async' });
+
+/** Porta un elemento in cima al livello superiore (sopra le finestre aperte). Senza popover resta lo z-index. */
+function toTopLayer(el) {
+  if (typeof el.showPopover !== 'function') return;
+  if (el.matches(':popover-open')) el.hidePopover(); // riaprirlo lo rimette in cima, sopra le finestre aperte dopo
+  el.showPopover();
+}
+
 export function showCover() {
   if (!cover) {
-    cover = h('div', { class: 'cover', 'aria-hidden': 'true' }, h('p', { class: 'lock-brand' }, 'Diario Stoico'));
+    cover = h('div', { class: 'cover', popover: 'manual', 'aria-hidden': 'true' }, h('div', { class: 'lock-top' }, art(), h('p', { class: 'lock-brand' }, 'Diario Stoico')));
     document.body.append(cover);
   }
   cover.classList.add('is-on');
+  toTopLayer(cover);
 }
 
 export function hideCover() {
-  cover?.classList.remove('is-on');
+  if (!cover) return;
+  cover.classList.remove('is-on');
+  if (cover.matches?.(':popover-open')) cover.hidePopover();
+}
+
+/** Chiude le finestre aperte (si risolvono come «Annulla»): con il blocco non devono restare dietro, né davanti. */
+export function closeOpenDialogs() {
+  for (const dlg of document.querySelectorAll('dialog[open]')) dlg.close();
 }
 
 const inertTargets = () => [document.getElementById('view'), document.querySelector('.tabbar'), document.querySelector('.toolbar')].filter(Boolean);
@@ -39,17 +58,14 @@ export async function showLockScreen(settings) {
   const panel = h('div', { class: 'lock-panel' });
   const root = h(
     'div',
-    { class: 'lock', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Diario Stoico bloccato' },
-    h(
-      'div',
-      { class: 'lock-top' },
-      h('img', { class: 'lock-art', src: 'icons/filosofo.png', alt: '', width: 720, height: 720, decoding: 'async' }),
-      h('p', { class: 'lock-brand' }, 'Diario Stoico'),
-    ),
+    { class: 'lock', popover: 'manual', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Diario Stoico bloccato' },
+    h('div', { class: 'lock-top' }, art(), h('p', { class: 'lock-brand' }, 'Diario Stoico')),
     panel,
   );
   // la schermata compare subito; se c'è l'impronta si scopre un attimo dopo
+  closeOpenDialogs();
   document.body.append(root);
+  toTopLayer(root);
   document.body.classList.add('lock-open');
   for (const el of inertTargets()) el.inert = true;
   useFingerprint = !!settings.webauthn && (await fingerprintAvailable());

@@ -109,7 +109,7 @@ export function exportDialog({ canChoose = false, remembered = {} } = {}) {
     const dlg = h(
       'dialog',
       { class: 'dialog', 'aria-labelledby': 'export-title' },
-      h('h2', { class: 'dialog-title', id: 'export-title' }, 'Salvare il backup'),
+      h('h1', { class: 'dialog-title', id: 'export-title' }, 'Salvare il backup'),
       modeControl,
       passwordBlock,
       plainNote,
@@ -161,7 +161,7 @@ export function askPasswordDialog({ title = 'Backup protetto', text = 'Inserisci
     const dlg = h(
       'dialog',
       { class: 'dialog', 'aria-labelledby': 'ask-title' },
-      h('h2', { class: 'dialog-title', id: 'ask-title' }, title),
+      h('h1', { class: 'dialog-title', id: 'ask-title' }, title),
       h('p', { class: 'dialog-text' }, text),
       field.element,
       showToggle([field.input]),

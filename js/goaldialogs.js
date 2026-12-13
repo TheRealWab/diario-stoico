@@ -57,7 +57,7 @@ export function goalFormDialog({ heading, context = '', submitLabel = 'Salva', t
   const dlg = h(
     'dialog',
     { class: 'dialog', 'aria-label': heading },
-    h('h2', { class: 'dialog-title' }, heading),
+    h('h1', { class: 'dialog-title' }, heading),
     context ? h('p', { class: 'dialog-text' }, context) : null,
     titleField.element,
     noteField.element,
@@ -104,7 +104,7 @@ export function subGoalDialog(parent) {
   const dlg = h(
     'dialog',
     { class: 'dialog', 'aria-label': 'Nuovo sotto-obiettivo' },
-    h('h2', { class: 'dialog-title' }, 'Nuovo sotto-obiettivo'),
+    h('h1', { class: 'dialog-title' }, 'Nuovo sotto-obiettivo'),
     h('p', { class: 'dialog-text' }, `Dentro: ${parent.title}`),
     horizonField.element,
     periodField.element,
@@ -169,7 +169,7 @@ export function closureDialog({ goal, flow = null }) {
     'dialog',
     { class: 'dialog', 'aria-label': 'Com’è andata?' },
     flow ? h('p', { class: 'dialog-step' }, `${flow.index + 1} di ${flow.total}`) : null,
-    h('h2', { class: 'dialog-title' }, 'Com’è andata?'),
+    h('h1', { class: 'dialog-title' }, 'Com’è andata?'),
     h('p', { class: 'dialog-goal' }, goal.title),
     h('p', { class: 'dialog-text' }, `${HORIZON_LABEL[goal.horizon]} · ${periodLabel(goal.horizon, goal.start)}`),
     options,

@@ -12,8 +12,8 @@ function choiceDialog({ title, text, choices, extraActions = [] }) {
     const titleId = `module-pick-${++counter}`;
     const dlg = h(
       'dialog',
-      { class: 'dialog', 'aria-labelledby': titleId },
-      h('h2', { class: 'dialog-title', id: titleId }, title),
+      { class: 'dialog', 'aria-labelledby': titleId, closedby: 'any' },
+      h('h1', { class: 'dialog-title', id: titleId }, title),
       text ? h('p', { class: 'dialog-text' }, text) : null,
       choices.length
         ? h(
@@ -73,7 +73,7 @@ export function moduleFormDialog({ def = null } = {}) {
   const dlg = h(
     'dialog',
     { class: 'dialog', 'aria-label': editing ? 'Modifica il modulo' : 'Nuovo modulo' },
-    h('h2', { class: 'dialog-title' }, editing ? 'Modifica il modulo' : 'Nuovo modulo'),
+    h('h1', { class: 'dialog-title' }, editing ? 'Modifica il modulo' : 'Nuovo modulo'),
     nameField.element,
     promptField.element,
     editing ? h('p', { class: 'hint' }, `Tipo: ${CUSTOM_TYPE_LABEL[def.type]}. Non si cambia, per non rendere illeggibile ciò che hai già scritto.`) : [typeField.element, optionsField.element],

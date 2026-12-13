@@ -3,6 +3,22 @@
 La versione si vede in *Impostazioni → Informazioni*. Gli aggiornamenti piccoli fanno 1.1, 1.2, 1.3…;
 quelli grandi (di solito una nuova fase) fanno il salto: 2.0, 3.0…
 
+## 4.7 — 13 dicembre 2026
+- **Le finestre non restano più sopra il blocco:** se lasciavi l'app con una finestra aperta (un nuovo obiettivo, la password del backup…), al
+  ritorno la finestra restava visibile sopra la copertura e sopra la schermata dell'impronta, e il PIN non si poteva usare. Ora copertura e blocco
+  stanno sempre sopra a tutto, e quando l'app si blocca le finestre aperte si chiudono.
+- **Copertura più rapida:** il contenuto si copre appena l'app perde il primo piano (app recenti, tendina delle notifiche), un attimo prima
+  di quando lo faceva. Sulla copertura c'è ora il disegno del filosofo.
+- **Sicurezza:** il browser rifiuta qualsiasi codice inserito nella pagina che non sia dell'app (Trusted Types); il browser non dice mai da dove
+  arrivi (referrer); l'app non si apre dentro la pagina di un altro sito.
+- **Barra in basso:** la scheda attiva ha una lineetta sopra e l'etichetta in grassetto, non solo un colore diverso.
+- **Contrasto:** con «Contrasto elevato» o «Più contrasto» del telefono, le scelte attive (umore, virtù, impostazioni…) restano riconoscibili e i
+  bordi sono più marcati.
+- **Finestre:** quelle con sole scelte si chiudono anche toccando fuori; la pagina sotto non scorre; nelle conferme che cancellano qualcosa il
+  pulsante già selezionato è «Annulla».
+- **«Annulla» non scappa:** l'avviso con «Annulla» si ferma mentre ci appoggi il dito, e riparte dopo.
+- Spunte, calendari e cursori del browser nel colore dell'app.
+
 ## 4.6 — 18 novembre 2026
 - **Frase del giorno in italiano di oggi:** le traduzioni antiche (Cinquecento e Ottocento) erano troppo difficili da leggere. Ora tutte le 366
   frasi sono riscritte in italiano corrente, con lo stesso pensiero, senza aggiungere né togliere idee. Esempio, Epitteto: prima «Qualora alcuno

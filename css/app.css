@@ -6,7 +6,10 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   background: var(--bg);
+  accent-color: var(--accent-fill); /* spunte, cursori e calendari del browser nel colore dell'app */
 }
+/* con una finestra aperta la pagina sotto resta ferma */
+html:has(dialog:modal) { overflow: hidden; }
 
 body {
   margin: 0;
@@ -277,7 +280,20 @@ button { cursor: pointer; }
   text-decoration: none;
   transition: color var(--dur) var(--ease);
 }
-.tabbar a[aria-current='page'] { color: var(--accent-text); }
+.tabbar a { position: relative; }
+/* la scheda attiva si riconosce anche senza distinguere i colori: una lineetta sopra e l'etichetta in grassetto */
+.tabbar a[aria-current='page'] { color: var(--accent-text); font-weight: 650; }
+.tabbar a[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  inset-inline: 50%;
+  width: 2rem;
+  height: 3px;
+  margin-inline-start: -1rem;
+  border-radius: 0 0 3px 3px;
+  background: var(--accent);
+}
 
 .toolbar {
   display: none;
@@ -523,14 +539,22 @@ mark { padding: 0 0.12em; border-radius: 0.2em; background: color-mix(in srgb, v
 body.lock-open { overflow: hidden; }
 .boot-lock #view, .boot-lock .tabbar { visibility: hidden; }
 
+/* copertura e blocco sono «popover» (livello superiore): si tolgono le misure predefinite del browser */
 .lock, .cover {
   position: fixed;
   inset: 0;
   z-index: 100;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  padding: 0;
   background: var(--bg);
   color: var(--ink);
 }
-.cover { display: none; place-items: center; }
+.cover { display: none; place-items: center; padding: var(--gutter); }
 .cover.is-on { display: grid; }
 
 .lock {
@@ -781,3 +805,26 @@ select.text-input { appearance: auto; }
 .reminder p { font-size: 0.9375rem; }
 .reminder-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .reminder-actions .btn { margin-top: 0; }
+
+/* ---------- contrasto elevato ---------- */
+
+/* «Contrasto elevato» del telefono (colori forzati): gli sfondi colorati spariscono, quindi la scelta attiva
+   deve avere anche un bordo o un segno che il sistema ridisegna nei suoi colori */
+@media (forced-colors: active) {
+  .segmented input:checked + span,
+  .chip[aria-pressed='true'],
+  .tb-btn[aria-pressed='true'] { outline: 3px solid Highlight; outline-offset: -3px; }
+  .choice:has(input:checked) { outline: 3px solid Highlight; }
+  .tick[aria-pressed='true'] .tick-box { background: Highlight; border-color: Highlight; }
+  .tick-box svg { stroke: HighlightText; }
+  .tabbar a[aria-current='page']::before { background: Highlight; }
+  .lock-top .lock-brand::after { background: CanvasText; }
+  .btn, .chip, .pick, .choice, .text-input, .segmented { border: 1px solid ButtonText; }
+  .toast { border: 1px solid CanvasText; }
+}
+
+/* «Più contrasto» richiesto nelle impostazioni del telefono: bordi e testi secondari più marcati */
+@media (prefers-contrast: more) {
+  :root { --line: #a79b86; --field-line: #6f6553; --ink-soft: #46413a; }
+  :root[data-theme='scuro'] { --line: #6b645a; --field-line: #9a9183; --ink-soft: #c9c1b3; }
+}
