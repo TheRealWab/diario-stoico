@@ -3,6 +3,12 @@
 La versione si vede in *Impostazioni → Informazioni*. Gli aggiornamenti piccoli fanno 1.1, 1.2, 1.3…;
 quelli grandi (di solito una nuova fase) fanno il salto: 2.0, 3.0…
 
+## 4.8 — 13 dicembre 2026
+- **Moduli che scorrono:** aprire e chiudere un modulo ora scorre morbido invece di comparire di colpo.
+- **Transizioni tra le schermate:** passando a un altro giorno la pagina scorre di lato (il giorno dopo arriva da destra, quello prima da
+  sinistra); lo stesso per i mesi del calendario e i periodi degli obiettivi. Cambiando scheda la pagina sfuma. La barra in basso resta ferma.
+- Con «Riduci animazioni» del telefono attivo, niente movimenti: tutto compare subito, come prima.
+
 ## 4.7 — 13 dicembre 2026
 - **Le finestre non restano più sopra il blocco:** se lasciavi l'app con una finestra aperta (un nuovo obiettivo, la password del backup…), al
   ritorno la finestra restava visibile sopra la copertura e sopra la schermata dell'impronta, e il PIN non si poteva usare. Ora copertura e blocco

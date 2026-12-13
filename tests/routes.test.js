@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { activeTab, dayHash, familyOf, goalHash, goalsHash, isTabRoute, parseRoute, tabHashOf } from '../js/routes.js';
+import { activeTab, dayHash, familyOf, goalHash, goalsHash, isTabRoute, parseRoute, tabHashOf, transitionKind } from '../js/routes.js';
 
 const TODAY = '2026-10-13';
 const parse = (h) => parseRoute(h, TODAY);
@@ -74,4 +74,20 @@ test('tipi di schermata e voce attiva della barra', () => {
   assert.equal(tabHashOf(parse('#/impostazioni')), '#/impostazioni');
   assert.equal(familyOf(parse('#/archivio')), 'archive');
   assert.equal(familyOf(parse('#/oggi')), 'home');
+});
+
+test('transitionKind: di lato per un altro giorno, mese o periodo; dissolvenza per un\'altra schermata', () => {
+  const today = '2026-12-13';
+  const r = (hash) => parseRoute(hash, today);
+  assert.equal(transitionKind(null, r('#/oggi'), today), null); // la prima schermata: nessun movimento
+  assert.equal(transitionKind(r('#/oggi'), r('#/oggi'), today), null);
+  assert.equal(transitionKind(r('#/oggi'), r('#/giorno/2026-12-12'), today), 'prev');
+  assert.equal(transitionKind(r('#/giorno/2026-12-12'), r('#/oggi'), today), 'next');
+  assert.equal(transitionKind(r('#/giorno/2026-12-12'), r('#/giorno/2026-12-12/modifica'), today), 'fade');
+  assert.equal(transitionKind(r('#/archivio'), r('#/archivio/mese/2026-11'), today), 'prev');
+  assert.equal(transitionKind(r('#/archivio/mese/2026-11'), r('#/archivio'), today), 'next');
+  assert.equal(transitionKind(r('#/archivio'), r('#/archivio/cronologia'), today), 'fade');
+  assert.equal(transitionKind(r('#/obiettivi/settimana'), r('#/obiettivi/settimana/2026-12-20'), today), 'next');
+  assert.equal(transitionKind(r('#/obiettivi/settimana'), r('#/obiettivi/mese'), today), 'fade');
+  assert.equal(transitionKind(r('#/oggi'), r('#/impostazioni'), today), 'fade');
 });

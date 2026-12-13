@@ -3,6 +3,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 
 html {
+  interpolate-size: allow-keywords; /* permette di animare fino ad «auto» (l'altezza naturale): vedi i moduli */
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   background: var(--bg);
@@ -741,6 +742,16 @@ select.text-input { appearance: auto; }
 .module-foot > :first-child:not(:only-child) { margin: 0 auto 0 0; }
 .module-foot .module-hide { min-height: var(--tap); }
 .module.is-open { padding-bottom: var(--space-1); }
+/* Aprire e chiudere scorre morbido fino all'altezza naturale del contenuto (interpolate-size: per ora solo Chrome;
+   altrove si apre di colpo, come prima). Da chiuso il contenuto resta nella pagina ma invisibile: nascosto anche
+   alla lettura vocale e al tasto Tab (visibility), così ciò che stavi scrivendo non si perde. */
+.module { transition: padding var(--dur-fold) var(--ease); }
+.module-body {
+  overflow: clip;
+  transition: block-size var(--dur-fold) var(--ease), opacity var(--dur-fold) var(--ease), visibility var(--dur-fold);
+}
+.module.is-closed > .module-body { block-size: 0; opacity: 0; visibility: hidden; }
+.module-summary { animation: view-in var(--dur-fold) var(--ease); }
 .mod-prompt { margin: var(--space-1) 0 var(--space-3); }
 .mod-area { min-height: 4.5rem; }
 .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0 0 var(--space-2); }
@@ -827,4 +838,27 @@ select.text-input { appearance: auto; }
 @media (prefers-contrast: more) {
   :root { --line: #a79b86; --field-line: #6f6553; --ink-soft: #46413a; }
   :root[data-theme='scuro'] { --line: #6b645a; --field-line: #9a9183; --ink-soft: #c9c1b3; }
+}
+
+/* ---------- transizioni tra schermate (app.js: startViewTransition) ---------- */
+
+/* la barra in basso resta ferma mentre la pagina cambia */
+.tabbar { view-transition-name: tabbar; }
+::view-transition-group(tabbar) { animation: none; }
+::view-transition-group(root) { animation-duration: var(--dur-screen); animation-timing-function: var(--ease); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--dur-screen); animation-timing-function: var(--ease); }
+
+/* un altro giorno, mese o periodo: la pagina scorre di lato, verso il futuro a sinistra, verso il passato a destra */
+html[data-move='next']::view-transition-old(root) { animation-name: move-out-left; }
+html[data-move='next']::view-transition-new(root) { animation-name: move-in-right; }
+html[data-move='prev']::view-transition-old(root) { animation-name: move-out-right; }
+html[data-move='prev']::view-transition-new(root) { animation-name: move-in-left; }
+@keyframes move-out-left { to { opacity: 0; transform: translateX(-14%); } }
+@keyframes move-in-right { from { opacity: 0; transform: translateX(14%); } }
+@keyframes move-out-right { to { opacity: 0; transform: translateX(14%); } }
+@keyframes move-in-left { from { opacity: 0; transform: translateX(-14%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  .module, .module-body { transition: none; }
 }

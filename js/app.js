@@ -10,7 +10,7 @@ import { shouldRelock } from './lockpolicy.js';
 import { lockState, refreshLockState } from './lockstate.js';
 import { initNavigation, setCurrentHash, settleScroll } from './navigation.js';
 import { recordTiming, takeTap } from './perf.js';
-import { activeTab, parseRoute } from './routes.js';
+import { activeTab, parseRoute, transitionKind } from './routes.js';
 import { getSettings } from './settings.js';
 import { initToolbar } from './toolbar.js';
 import { toast } from './ui.js';
@@ -28,6 +28,8 @@ let renderedToday = null; // giorno mostrato dalla pagina «Oggi», per accorger
 let renderToken = 0;
 let locked = false; // la schermata di blocco è aperta: nessun contenuto del diario nella pagina
 let hiddenAt = null; // quando l'app è andata in background
+let shownRoute = null; // l'ultima schermata disegnata: serve a scegliere il movimento verso la prossima
+const calmMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 const SCREEN_NAME = { today: 'Oggi', day: 'Giorno', archive: 'Archivio', goals: 'Obiettivi', goal: 'Obiettivo', settings: 'Impostazioni' };
 
@@ -60,26 +62,53 @@ async function render(ahead = null) {
   if (token !== renderToken || locked) return; // nel frattempo si è cambiata schermata o si è bloccata l'app
 
   view.classList.remove('view-in');
-  try {
-    renderedToday = route.name === 'today' ? today : null;
-    if (route.name === 'settings') current = await mountSettings({ db, container: view });
-    else if (route.name === 'archive') current = await mountArchive({ db, container: view, route });
-    else if (route.name === 'goals') current = await mountGoals({ db, container: view, route });
-    else if (route.name === 'goal') current = await mountGoal({ db, container: view, id: route.id });
-    else if (route.mode === 'read') current = await mountRead({ db, container: view, date: route.date });
-    else current = await mountToday({ db, container: view, date: route.date });
-  } catch (err) {
-    console.error(err);
-    view.replaceChildren(h('p', { class: 'fatal' }, 'Non riesco a mostrare questa pagina. Riprova a riaprire l’app.'));
+  const kind = transitionKind(shownRoute, route, today);
+  shownRoute = route;
+
+  // Disegna la nuova schermata. Restituisce false se nel frattempo è cambiato qualcosa (altra schermata, blocco).
+  const draw = async () => {
+    try {
+      renderedToday = route.name === 'today' ? today : null;
+      if (route.name === 'settings') current = await mountSettings({ db, container: view });
+      else if (route.name === 'archive') current = await mountArchive({ db, container: view, route });
+      else if (route.name === 'goals') current = await mountGoals({ db, container: view, route });
+      else if (route.name === 'goal') current = await mountGoal({ db, container: view, id: route.id });
+      else if (route.mode === 'read') current = await mountRead({ db, container: view, date: route.date });
+      else current = await mountToday({ db, container: view, date: route.date });
+    } catch (err) {
+      console.error(err);
+      view.replaceChildren(h('p', { class: 'fatal' }, 'Non riesco a mostrare questa pagina. Riprova a riaprire l’app.'));
+    }
+    if (token !== renderToken) return false;
+    if (locked) {
+      view.replaceChildren(); // l'app si è bloccata mentre si disegnava: niente contenuto
+      return false;
+    }
+    settleScroll();
+    return true;
+  };
+
+  if (kind && document.startViewTransition && !calmMotion.matches) {
+    // Transizione di vista: il browser fotografa la schermata vecchia, aspetta che la nuova sia pronta e passa
+    // dall'una all'altra (di lato per un altro giorno o mese, in dissolvenza per un'altra scheda).
+    const root = document.documentElement;
+    root.dataset.move = kind;
+    const transition = document.startViewTransition(draw);
+    transition.ready.catch(() => {}); // interrotta da un'altra transizione (tocchi rapidi): nessun errore, si va avanti
+    transition.finished.finally(() => {
+      clearTimeout(safety);
+      if (root.dataset.move === kind) delete root.dataset.move;
+    });
+    // Rete di sicurezza: se il browser non arriva a fotografare la pagina (per esempio mentre l'app passa in secondo
+    // piano), dopo poco si rinuncia al movimento e la nuova schermata compare comunque.
+    const safety = setTimeout(() => transition.skipTransition(), 800);
+    const ok = await transition.updateCallbackDone.then(() => true, () => false);
+    if (!ok || token !== renderToken || locked) return;
+  } else {
+    if (!(await draw())) return;
+    void view.offsetWidth; // riavvia la breve dissolvenza
+    view.classList.add('view-in');
   }
-  if (token !== renderToken) return;
-  if (locked) {
-    view.replaceChildren(); // l'app si è bloccata mentre si disegnava: niente contenuto
-    return;
-  }
-  settleScroll();
-  void view.offsetWidth; // riavvia la breve dissolvenza
-  view.classList.add('view-in');
   recordTiming(SCREEN_NAME[route.name] ?? 'Schermata', performance.now() - started);
 }
 
@@ -94,6 +123,7 @@ async function lockApp() {
   await current?.destroy();
   current = null;
   view.replaceChildren();
+  shownRoute = null; // dopo lo sblocco la schermata ricompare senza movimento
   await showLockScreen(await getSettings(db));
   locked = false;
   hiddenAt = null;

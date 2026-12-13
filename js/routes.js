@@ -79,3 +79,24 @@ export function activeTab(route, historyState) {
   if (!isTabRoute(route) && historyState?.depth >= 2 && TAB_OF_FAMILY[historyState.parent]) return TAB_OF_FAMILY[historyState.parent];
   return tabHashOf(route);
 }
+
+/**
+ * Che movimento fare passando da una schermata all'altra (`today`: la data di oggi, per «il mese/periodo corrente»):
+ *   'next' / 'prev'  scorrimento di lato: un altro giorno, un altro mese del calendario, un altro periodo degli obiettivi
+ *   'fade'           dissolvenza: un'altra scheda o un'altra schermata
+ *   null             nessuno: la prima schermata, o la stessa ridisegnata
+ */
+export function transitionKind(prev, next, today) {
+  if (!prev || !next) return null;
+  const slide = (a, b) => (a === b ? null : b > a ? 'next' : 'prev');
+  const home = (r) => r.name === 'today' || r.name === 'day';
+  if (home(prev) && home(next)) return prev.date === next.date ? (prev.mode === next.mode ? null : 'fade') : slide(prev.date, next.date);
+  const calendar = (r) => r.name === 'archive' && r.section === 'calendar';
+  if (calendar(prev) && calendar(next)) return slide(prev.month ?? today.slice(0, 7), next.month ?? today.slice(0, 7));
+  if (prev.name === 'goals' && next.name === 'goals' && prev.horizon && prev.horizon === next.horizon) {
+    // stesso orizzonte, un altro periodo (le date sono dentro periodi diversi: basta il loro ordine)
+    return slide(prev.date ?? today, next.date ?? today);
+  }
+  if (JSON.stringify(prev) === JSON.stringify(next)) return null;
+  return 'fade';
+}

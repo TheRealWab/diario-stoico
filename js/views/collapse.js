@@ -1,5 +1,5 @@
 // Un riquadro della pagina del giorno che si apre e si chiude toccando il titolo.
-// Chiuso mostra solo il titolo e, sotto, una riga con quello che c'è dentro. Lo usano i moduli e la striscia degli obiettivi.
+// Chiuso mostra solo il titolo e, sotto, una riga con quello che c'è dentro (il movimento è nel CSS: .module-body). Lo usano i moduli e la striscia degli obiettivi.
 
 import { h, icon } from '../dom.js';
 
@@ -28,7 +28,7 @@ export function collapsibleCard({ className = 'module', id = null, name, open, s
   function set(next) {
     isOpen = next;
     toggle.setAttribute('aria-expanded', String(next));
-    body.hidden = !next;
+    // il corpo non si toglie (hidden): da chiuso lo nasconde il CSS, così l'apertura e la chiusura possono scorrere
     element.classList.toggle('is-open', next);
     element.classList.toggle('is-closed', !next);
     refreshSummary();

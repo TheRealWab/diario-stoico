@@ -52,6 +52,8 @@
 
   /* movimento */
   --dur: 160ms;
+  --dur-fold: 240ms; /* aprire e chiudere un modulo */
+  --dur-screen: 220ms; /* passare da una schermata all'altra */
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
   /* tema "carta" (predefinito) */

@@ -5,7 +5,7 @@
 // IndexedDB e questo file non li tocca mai.
 
 // <precache> (generato da tools/update-sw.mjs: non modificare a mano)
-const CACHE_VERSION = '6f217ba1c867';
+const CACHE_VERSION = 'd16d7e060104';
 const PRECACHE = [
   "css/app.css",
   "css/theme.css",
